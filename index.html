@@ -31,7 +31,7 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-fa
 #splash{position:fixed;inset:0;z-index:9999;background:#0E1316;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .45s ease}
 #splash.out{opacity:0;pointer-events:none}
 .rf-bg{position:absolute;inset:-4%;background:#0E1316 url(splash.jpg) center/cover no-repeat;animation:rf-bg 2.6s cubic-bezier(.2,.6,.2,1) both}
-.rf-logo{position:relative;width:min(76vw,340px);aspect-ratio:913/278}
+.rf-logo{position:relative;width:min(64.6vw,289px);aspect-ratio:913/278}
 .rf-logo svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .rf-re{animation:rf-up 1s cubic-bezier(.16,1,.3,1) .25s both}
 .rf-forge{position:absolute;inset:0;animation:rf-up 1s cubic-bezier(.16,1,.3,1) .4s both}
@@ -101,10 +101,10 @@ const PROGRAM=[
 {id:'A',name:'Poussée et jambes',focus:'Pompes, squats, fentes, épaules',
  warmup:[{n:'Jumping jacks',sec:45},{n:'Rotations d\'épaules et cercles de bras',reps:'10'},{n:'Squats lents, talons au sol',reps:'10'},{n:'Mountain climbers lents',sec:30}],
  blocks:[
- {title:'Bloc 1',rounds:3,rest:60,exercises:[
+ {title:'Bloc 1',rounds:3,rest:40,exercises:[
   {id:'pompes',name:'Pompes',reps:'8-15',def:10,unit:'reps',w:false,cue:'Corps gainé, coudes à 45°, poitrine près du sol. Trop dur : mains sur un meuble. Trop facile : pieds sur une chaise.'},
   {id:'goblet',name:'Squat goblet',reps:'12',def:12,unit:'reps',w:true,cue:'Kettlebell contre la poitrine, dos droit. Descends en 3 secondes, marque 1 s en bas, remonte en poussant dans les talons. Le tempo lent compense la charge légère.'}]},
- {title:'Bloc 2',rounds:3,rest:60,exercises:[
+ {title:'Bloc 2',rounds:3,rest:40,exercises:[
   {id:'bulgare',name:'Fente bulgare',reps:'10',def:10,unit:'reps',side:true,w:false,cue:'Pied arrière sur une chaise, buste droit, genou avant aligné avec le pied. Sans charge au début. Trop dur : fente arrière classique. Toutes les reps d\'un côté puis change.'},
   {id:'epaules',name:'Développé épaules kettlebell',reps:'10',def:10,unit:'reps',side:true,w:true,cue:'Kettlebell dans une main, abdos serrés, pousse au-dessus de la tête sans cambrer. Toutes les reps puis change de main.'}]},
  {title:'Finisher',rounds:2,rest:30,exercises:[
@@ -113,10 +113,10 @@ const PROGRAM=[
 {id:'B',name:'Tirage et arrière du corps',focus:'Dos, fessiers, ischios, biceps',
  warmup:[{n:'Jumping jacks',sec:45},{n:'Cercles de hanches par sens',reps:'10'},{n:'Good mornings sans charge',reps:'10'},{n:'Planche',sec:30}],
  blocks:[
- {title:'Bloc 1',rounds:3,rest:60,exercises:[
+ {title:'Bloc 1',rounds:3,rest:40,exercises:[
   {id:'rowing',name:'Rowing un bras',reps:'12',def:12,unit:'reps',side:true,w:true,cue:'Une main et un genou sur une chaise, tire le coude vers la hanche, omoplate serrée. Change de côté après les reps.'},
   {id:'sdt',name:'Soulevé de terre roumain',reps:'12',def:12,unit:'reps',w:true,cue:'Kettlebell à deux mains devant toi, jambes presque tendues, hanches vers l\'arrière, dos plat. Descends en 3 secondes.'}]},
- {title:'Bloc 2',rounds:3,rest:60,exercises:[
+ {title:'Bloc 2',rounds:3,rest:40,exercises:[
   {id:'pont',name:'Pont fessier une jambe',reps:'12',def:12,unit:'reps',side:true,w:false,cue:'Dos au sol, un pied près des fesses, pousse le bassin, marque 1 s en haut. Change de jambe après les reps.'},
   {id:'curl',name:'Curl biceps kettlebell',reps:'10',def:10,unit:'reps',side:true,w:true,cue:'Coude collé au corps, monte en expirant, descends en 3 secondes. Change de bras après les reps.'}]},
  {title:'Finisher',rounds:3,rest:30,exercises:[
