@@ -106,18 +106,21 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 /* ---------- Programme ---------- */
 const KB=6; // seule charge disponible : kettlebell de 6 kg
 const PROGRAM=[
-{id:'A',name:'Poussée et jambes',focus:'Pompes, squats, fentes, épaules',
+{id:'A',name:'Poussée et jambes',focus:'Squats, fentes, pecs, épaules, abdos',
  warmup:[{n:'Jumping jacks',sec:45},{n:'Rotations d\'épaules et cercles de bras',reps:'10'},{n:'Squats lents, talons au sol',reps:'10'},{n:'Mountain climbers lents',sec:30}],
  blocks:[
  {title:'Bloc 1',rounds:3,rest:40,exercises:[
-  {id:'pompes',name:'Pompes',reps:'8-15',def:10,unit:'reps',w:false,cue:'Corps gainé, coudes à 45°, poitrine près du sol. Trop dur : mains sur un meuble. Trop facile : pieds sur une chaise.'},
+  {id:'floorpress',name:'Développé couché au sol',reps:'12',def:12,unit:'reps',side:true,w:true,cue:'Allongé sur le dos, genoux fléchis, kettlebell dans une main. Pousse vers le plafond, descends en 3 secondes jusqu\'à ce que le coude touche le sol. Toutes les reps puis change de bras.'},
   {id:'goblet',name:'Squat goblet',reps:'12',def:12,unit:'reps',w:true,cue:'Kettlebell contre la poitrine, dos droit. Descends en 3 secondes, marque 1 s en bas, remonte en poussant dans les talons. Le tempo lent compense la charge légère.'}]},
  {title:'Bloc 2',rounds:3,rest:40,exercises:[
   {id:'bulgare',name:'Fente bulgare',reps:'10',def:10,unit:'reps',side:true,w:false,cue:'Pied arrière sur une chaise, buste droit, genou avant aligné avec le pied. Sans charge au début. Trop dur : fente arrière classique. Toutes les reps d\'un côté puis change.'},
   {id:'epaules',name:'Développé épaules kettlebell',reps:'10',def:10,unit:'reps',side:true,w:true,cue:'Kettlebell dans une main, abdos serrés, pousse au-dessus de la tête sans cambrer. Toutes les reps puis change de main.'}]},
  {title:'Finisher',rounds:2,rest:30,exercises:[
   {id:'planche',name:'Planche',reps:'40',def:40,unit:'sec',w:false,cue:'Coudes sous les épaules, fessiers et abdos contractés, ne creuse pas le dos.'},
-  {id:'mclimb',name:'Mountain climbers',reps:'30',def:30,unit:'sec',w:false,cue:'Mains sous les épaules, genoux vers la poitrine à un rythme soutenu.'}]}]},
+  {id:'mclimb',name:'Mountain climbers',reps:'30',def:30,unit:'sec',w:false,cue:'Mains sous les épaules, genoux vers la poitrine à un rythme soutenu.'}]},
+  {title:'Abdos',rounds:2,rest:30,exercises:[
+   {id:'bicyclette',name:'Crunch bicyclette',reps:'20',def:20,unit:'reps',w:false,cue:'Dos au sol, mains derrière la tête, coude vers le genou opposé, lent et contrôlé. Une rep par côté.'},
+   {id:'relevejambes',name:'Relevé de jambes',reps:'12',def:12,unit:'reps',w:false,cue:'Dos plaqué au sol, jambes tendues, monte à la verticale et redescends en 3 secondes sans toucher le sol. Genoux fléchis si le bas du dos décolle.'}]}]},
 {id:'B',name:'Tirage et arrière du corps',focus:'Dos, fessiers, ischios, biceps',
  warmup:[{n:'Jumping jacks',sec:45},{n:'Cercles de hanches par sens',reps:'10'},{n:'Good mornings sans charge',reps:'10'},{n:'Planche',sec:30}],
  blocks:[
@@ -129,18 +132,21 @@ const PROGRAM=[
   {id:'curl',name:'Curl biceps kettlebell',reps:'10',def:10,unit:'reps',side:true,w:true,cue:'Coude collé au corps, monte en expirant, descends en 3 secondes. Change de bras après les reps.'}]},
  {title:'Finisher',rounds:3,rest:30,exercises:[
   {id:'swing',name:'Swing kettlebell',reps:'15',def:15,unit:'reps',w:true,cue:'La poussée vient des hanches, kettlebell à deux mains, bras relâchés, dos plat.'},
-  {id:'deadbug',name:'Dead bug',reps:'10',def:10,unit:'reps',side:true,w:false,cue:'Dos plaqué au sol, bras et jambe opposés s\'étendent lentement. Alterne les côtés.'}]}]},
+  {id:'deadbug',name:'Dead bug',reps:'10',def:10,unit:'reps',side:true,w:false,cue:'Dos plaqué au sol, bras et jambe opposés s\'étendent lentement. Alterne les côtés.'}]},
+  {title:'Abdos',rounds:2,rest:30,exercises:[
+   {id:'crunchinv',name:'Crunch inversé',reps:'15',def:15,unit:'reps',w:false,cue:'Dos au sol, genoux à 90°, décolle le bassin en ramenant les genoux vers la poitrine, sans élan.'},
+   {id:'ciseaux',name:'Ciseaux jambes',reps:'30',def:30,unit:'sec',w:false,cue:'Dos plaqué au sol, jambes tendues à 30 cm, croise-les en alternance. Mains sous les fesses si besoin.'}]}]},
 {id:'C',name:'Full body intensif',focus:'Circuit pour brûler un maximum',
- warmup:[{n:'Jumping jacks',sec:45},{n:'Squats lents',reps:'10'},{n:'Pompes inclinées lentes',reps:'10'},{n:'Mountain climbers',sec:30}],
+ warmup:[{n:'Jumping jacks',sec:45},{n:'Squats lents',reps:'10'},{n:'Rotations de buste',reps:'10'},{n:'Mountain climbers',sec:30}],
  blocks:[
  {title:'Bloc 1',rounds:4,rest:45,exercises:[
   {id:'thruster',name:'Thruster kettlebell',reps:'12',def:12,unit:'reps',w:true,cue:'Kettlebell contre la poitrine, squat, puis pousse-la au-dessus de la tête en remontant, d\'un seul mouvement. Change de main à chaque rep.'},
-  {id:'pompespieds',name:'Pompes pieds surélevés',reps:'8-12',def:10,unit:'reps',w:false,cue:'Pieds sur une chaise, corps aligné. Si c\'est trop dur, fais des pompes classiques.'}]},
+  {id:'fentesalt',name:'Fentes alternées',reps:'12',def:12,unit:'reps',w:true,cue:'Kettlebell contre la poitrine, grand pas en arrière, genou avant aligné, remonte en poussant. Une rep par jambe.'}]},
  {title:'Bloc 2',rounds:3,rest:45,exercises:[
   {id:'squatsaute',name:'Squat sauté',reps:'12',def:12,unit:'reps',w:false,cue:'Réception souple, genoux fléchis. Remplace par des squats rapides si tu veux ménager tes articulations.'},
   {id:'rowingpenche',name:'Rowing penché un bras',reps:'12',def:12,unit:'reps',side:true,w:true,cue:'Debout, buste penché dos plat, kettlebell dans une main, tire le coude vers la hanche. Toutes les reps puis change de côté.'}]},
  {title:'Finisher',rounds:2,rest:30,exercises:[
-  {id:'burpees',name:'Burpees',reps:'8',def:8,unit:'reps',w:false,cue:'Garde le rythme sans te précipiter. Version facile : sans pompe et sans saut.'},
+  {id:'swingc',name:'Swing kettlebell',reps:'15',def:15,unit:'reps',w:true,cue:'La poussée vient des hanches, kettlebell à deux mains, bras relâchés, dos plat.'},
   {id:'twist',name:'Russian twist',reps:'20',def:20,unit:'reps',w:true,cue:'Assis, buste incliné, pieds au sol, kettlebell à deux mains devant toi, touche le sol de chaque côté. Une rep par côté.'}]}]}
 ];
 const byId=id=>PROGRAM.find(p=>p.id===id);
