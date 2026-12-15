@@ -123,6 +123,13 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .split i:nth-child(2){opacity:.65}.split i:nth-child(3){opacity:.35}
 .prg{display:flex;flex-direction:column;gap:8px}.prg li{display:flex;justify-content:space-between;gap:10px;font-size:15px;border-top:1px solid var(--line);padding-top:8px;list-style:none}
 .prg{margin:0;padding:0}.prg b{font-family:var(--display);font-size:20px;color:var(--accent);white-space:nowrap}
+
+.foldh{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;cursor:pointer;min-height:32px;-webkit-tap-highlight-color:transparent}
+.foldh:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:6px}
+.foldh svg{width:22px;height:22px;stroke:var(--mute);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s ease;flex:none}
+.foldh[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.fb{display:flex;flex-direction:column;gap:inherit}.fb[hidden]{display:none}
+.card.st .fb{gap:18px}
 </style>
 <main id="app"></main>
 <script>
@@ -256,13 +263,18 @@ function render(){
 }
 
 
+const FOLD_LS='rf-fold';
+let folds={};try{folds=JSON.parse(localStorage.getItem(FOLD_LS))||{}}catch(e){}
+const isOpen=(k,def)=>k in folds?folds[k]:def;
+function foldCard(k,title,cls,inner,def=true){const o=isOpen(k,def);return `<section class="card ${cls||''}"><button class="foldh" data-act="fold" data-k="${k}" aria-expanded="${o}"><h3>${title}</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="fb" ${o?'':'hidden'}>${inner}</div></section>`}
+
 /* ---------- Statistiques ---------- */
 let statMetric='vol';
 const STAT_M={vol:{l:'Volume',u:'kg',f:h=>volume(h.logs)},ser:{l:'Séries',u:'',f:h=>h.logs.length},min:{l:'Durée',u:'min',f:h=>h.minutes}};
 function curvePath(pts){if(pts.length<2)return '';let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;const t=.22;d+=` C${(p1[0]+(p2[0]-p0[0])*t).toFixed(1)},${(p1[1]+(p2[1]-p0[1])*t).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])*t).toFixed(1)},${(p2[1]-(p3[1]-p1[1])*t).toFixed(1)} ${p2[0]},${p2[1]}`}return d}
 function statsHTML(){
   const H=store.history;
-  if(H.length<2)return `<section class="card st"><h3>Statistiques</h3><p class="mute">Les graphiques apparaissent dès ta 2ᵉ séance enregistrée.</p></section>`;
+  if(H.length<2)return foldCard('stats','Statistiques','st','<p class="mute">Les graphiques apparaissent dès ta 2ᵉ séance enregistrée.</p>');
   const M=STAT_M[statMetric],last=H.slice(-10),vals=last.map(M.f),W=340,Ht=170,L=8,R=64,T=14,B=26;
   const max=Math.max(...vals,1)*1.12,min=Math.min(...vals)*.7,rng=(max-min)||1;
   const x=i=>L+(W-L-R)*i/(last.length-1),y=v=>T+(Ht-T-B)*(1-(v-min)/rng);
@@ -288,7 +300,7 @@ function statsHTML(){
   // progression
   const first={},lastv={};H.forEach(h=>h.logs.forEach(l=>{const k=l.name;if(l.unit!=='reps'&&l.unit!=='sec')return;const m=(first[k]=first[k]||{}),c=m[h.id]=Math.max(m[h.id]||0,l.val);lastv[k]=h.id}));
   const prog=Object.entries(first).map(([n,m])=>{const ids=Object.keys(m);if(ids.length<2)return null;const a=m[ids[0]],b=m[ids[ids.length-1]];return {n,a,b,d:b-a,u:H.find(h=>h.logs.some(l=>l.name===n)).logs.find(l=>l.name===n).unit}}).filter(Boolean).sort((a,b)=>b.d-a.d).slice(0,4);
-  return `<section class="card st"><h3>Statistiques</h3>
+  return foldCard('stats','Statistiques','st',`
   <div class="st-k"><div><b>${H.length}</b><span>Séances</span></div><div><b>${tv.toLocaleString('fr-FR')}</b><span>kg soulevés</span>${delta!==null?`<span style="margin-top:2px;color:var(--ink)"><i style="font-style:normal;color:var(--accent)">${delta>=0?'↑':'↓'}</i> ${Math.abs(delta)}% / 4 sem.</span>`:''}</div></div>
   <div class="pills" role="group" aria-label="Métrique">${Object.entries(STAT_M).map(([k,m])=>`<button class="pill ${k===statMetric?'on':''}" data-act="stat" data-m="${k}">${m.l}</button>`).join('')}</div>
   ${main}
@@ -296,7 +308,7 @@ function statsHTML(){
   <p class="st-h">Répartition</p><div class="split">${PROGRAM.map(p=>`<i style="flex:${cnt[p.id]||0.001}"></i>`).join('')}</div>
   <div class="row between small mute">${PROGRAM.map(p=>`<span>${p.id} · ${cnt[p.id]}</span>`).join('')}</div>
   ${prog.length?`<p class="st-h">Progression</p><ul class="prg">${prog.map(r=>`<li><span>${esc(r.n)}</span><b>${r.d>0?'+':''}${r.d}${r.u==='sec'?' s':''} <small class="mute">(${r.a} → ${r.b})</small></b></li>`).join('')}</ul>`:''}
-  </section>`;
+  `);
 }
 
 function renderHome(){
@@ -318,11 +330,11 @@ function renderHome(){
   <section class="card row between" style="flex-direction:row;align-items:center"><div><p class="kicker">Cette semaine</p><p style="font-size:18px"><b>${done}</b> séance${done>1?'s':''} sur ${PROGRAM.length}</p></div><div class="dots">${dots}</div></section>
   ${card(next,true)}
   ${PROGRAM.filter(p=>p.id!==next.id).map(p=>card(p,false)).join('')}
-  <section class="card"><h3>Historique</h3>${hist||'<p class="mute">Aucune séance enregistrée. Tes séances apparaîtront ici.</p>'}</section>
+  ${foldCard('hist','Historique','',hist||'<p class="mute">Aucune séance enregistrée. Tes séances apparaîtront ici.</p>')}
   ${statsHTML()}
-  <section class="card"><h3>Mes données</h3><p class="hint">Elles sont stockées dans ce navigateur. Copie-les de temps en temps pour ne rien perdre, ou colle une sauvegarde pour les restaurer.</p>
+  ${foldCard('data','Mes données','',`<p class="hint">Elles sont stockées dans ce navigateur. Copie-les de temps en temps pour ne rien perdre, ou colle une sauvegarde pour les restaurer.</p>
     <textarea id="dataBox" placeholder="Sauvegarde à coller ici" aria-label="Sauvegarde"></textarea>
-    <div class="row"><button class="btn ghost sm grow" data-act="export">Copier</button><button class="btn ghost sm grow" data-act="import">Restaurer</button></div><p id="dataMsg" class="hint" role="status"></p></section>`;
+    <div class="row"><button class="btn ghost sm grow" data-act="export">Copier</button><button class="btn ghost sm grow" data-act="import">Restaurer</button></div><p id="dataMsg" class="hint" role="status"></p>`,false)}`;
 }
 
 function stepper(id,label,val,step,min){
@@ -441,6 +453,7 @@ const actions={
     if(confirm('Abandonner la séance sans l\'enregistrer ?')){stopClock();store.active=null;save();render()}
   },
   home(){summary=null;screen='home';render();window.scrollTo(0,0)},
+  fold(t){const k=t.dataset.k,o=t.getAttribute('aria-expanded')!=='true';folds[k]=o;try{localStorage.setItem(FOLD_LS,JSON.stringify(folds))}catch(e){}t.setAttribute('aria-expanded',o);t.nextElementSibling.hidden=!o},
   stat(t){statMetric=t.dataset.m;renderHome()},
   toggle(t){const d=$('d'+t.dataset.id);d.hidden=!d.hidden},
   del(t){if(confirm('Supprimer cette séance de l\'historique ?')){store.history=store.history.filter(h=>String(h.id)!==t.dataset.id);save();render()}},
