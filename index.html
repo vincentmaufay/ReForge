@@ -144,6 +144,8 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .mo .st-k b,.mo .split,.mo .prg li{animation:m-rise .7s cubic-bezier(.16,1,.3,1) both}
 
 @media (prefers-reduced-motion:reduce){.mo *{animation:none!important}}
+.card{scroll-margin-top:calc(max(env(safe-area-inset-top),12px) + 12px)}
+#app.pad{padding-bottom:70vh}
 </style>
 <main id="app"></main>
 <script>
@@ -267,6 +269,7 @@ let screen='home'; // home | summary
 let summary=null;
 
 function render(){
+  $('app').classList.remove('pad');
   const a=store.active;
   if(a){const p=byId(a.pid);if(!p){store.active=null;save();return render()}
     if(a.phase==='warm')return renderWarm(p,a);
@@ -350,6 +353,7 @@ function renderHome(){
   ${foldCard('data','Mes données','',`<p class="hint">Elles sont stockées dans ce navigateur. Copie-les de temps en temps pour ne rien perdre, ou colle une sauvegarde pour les restaurer.</p>
     <textarea id="dataBox" placeholder="Sauvegarde à coller ici" aria-label="Sauvegarde"></textarea>
     <div class="row"><button class="btn ghost sm grow" data-act="export">Copier</button><button class="btn ghost sm grow" data-act="import">Restaurer</button></div><p id="dataMsg" class="hint" role="status"></p>`,false)}`;
+  $('app').classList.toggle('pad',isOpen('data',false));
 }
 
 function stepper(id,label,val,step,min){
@@ -468,7 +472,7 @@ const actions={
     if(confirm('Abandonner la séance sans l\'enregistrer ?')){stopClock();store.active=null;save();render()}
   },
   home(){summary=null;screen='home';render();window.scrollTo(0,0)},
-  fold(t){const k=t.dataset.k,o=t.getAttribute('aria-expanded')!=='true';folds[k]=o;try{localStorage.setItem(FOLD_LS,JSON.stringify(folds))}catch(e){}t.setAttribute('aria-expanded',o);t.nextElementSibling.hidden=!o;if(o&&k==='stats')playMo(t.nextElementSibling)},
+  fold(t){const k=t.dataset.k,o=t.getAttribute('aria-expanded')!=='true';folds[k]=o;try{localStorage.setItem(FOLD_LS,JSON.stringify(folds))}catch(e){}t.setAttribute('aria-expanded',o);t.nextElementSibling.hidden=!o;if(k==='data')$('app').classList.toggle('pad',o);if(o&&k==='stats')playMo(t.nextElementSibling);if(o){const c=t.closest('.card'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;requestAnimationFrame(()=>c.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'}))}},
   stat(t){statMetric=t.dataset.m;renderHome();playMo(document.querySelector('[data-k=stats]').nextElementSibling)},
   toggle(t){const d=$('d'+t.dataset.id);d.hidden=!d.hidden},
   del(t){if(confirm('Supprimer cette séance de l\'historique ?')){store.history=store.history.filter(h=>String(h.id)!==t.dataset.id);save();render()}},
