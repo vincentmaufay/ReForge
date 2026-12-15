@@ -130,6 +130,20 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .foldh[aria-expanded="false"] svg{transform:rotate(-90deg)}
 .fb{display:flex;flex-direction:column;gap:inherit}.fb[hidden]{display:none}
 .card.st .fb{gap:18px}
+
+@keyframes m-draw{from{stroke-dashoffset:1;opacity:0}8%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+@keyframes m-fade{from{opacity:0}to{opacity:1}}
+@keyframes m-pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes m-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes m-rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.mo .ln{stroke-dasharray:1;animation:m-draw 1.3s cubic-bezier(.16,1,.3,1) .1s both}
+.mo path[fill^="url"]{animation:m-fade 1s ease .5s both}
+.mo .avg,.mo .tag,.mo .tg{animation:m-fade .6s ease 1s both}
+.mo .pt{transform-box:fill-box;transform-origin:center;animation:m-pop .5s cubic-bezier(.34,1.56,.64,1) calc(.25s + var(--i)*.1s) both}
+.mo .bx{transform-box:fill-box;transform-origin:bottom;animation:m-grow .7s cubic-bezier(.16,1,.3,1) calc(.15s + var(--i)*.06s) both}
+.mo .st-k b,.mo .split,.mo .prg li{animation:m-rise .7s cubic-bezier(.16,1,.3,1) both}
+
+@media (prefers-reduced-motion:reduce){.mo *{animation:none!important}}
 </style>
 <main id="app"></main>
 <script>
@@ -265,6 +279,7 @@ function render(){
 
 const FOLD_LS='rf-fold';
 let folds={};try{folds=JSON.parse(localStorage.getItem(FOLD_LS))||{}}catch(e){}
+function playMo(el){if(!el)return;el.classList.remove('mo');void el.offsetWidth;el.classList.add('mo');clearTimeout(el._mo);el._mo=setTimeout(()=>el.classList.remove('mo'),2400)}
 const isOpen=(k,def)=>k in folds?folds[k]:def;
 function foldCard(k,title,cls,inner,def=true){const o=isOpen(k,def);return `<section class="card ${cls||''}"><button class="foldh" data-act="fold" data-k="${k}" aria-expanded="${o}"><h3>${title}</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="fb" ${o?'':'hidden'}>${inner}</div></section>`}
 
@@ -284,14 +299,14 @@ function statsHTML(){
   const lbl=last.map((h,i)=>((i%3===0&&last.length-1-i>=2)||i===last.length-1)?`<text x="${x(i).toFixed(1)}" y="${Ht-4}" text-anchor="${i===0?'start':i===last.length-1?'end':'middle'}">${new Date(h.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','')}</text>`:'').join('');
   const lp=pts[pts.length-1];
   const main=`<svg class="chart" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Évolution ${M.l}"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.32"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs>
-    <path d="${area}" fill="url(#sg)"/><path class="avg" d="M${L},${ay} L${W-R+6},${ay}"/><path class="ln" d="${line}"/>
-    ${pts.map((p,i)=>`<circle class="pt ${i===pts.length-1?'last':''}" cx="${p[0]}" cy="${p[1]}" r="${i===pts.length-1?6:4}"/>`).join('')}
+    <path d="${area}" fill="url(#sg)"/><path class="avg" d="M${L},${ay} L${W-R+6},${ay}"/><path class="ln" pathLength="1" d="${line}"/>
+    ${pts.map((p,i)=>`<circle style="--i:${i}" class="pt ${i===pts.length-1?'last':''}" cx="${p[0]}" cy="${p[1]}" r="${i===pts.length-1?6:4}"/>`).join('')}
     <rect class="tag" x="${W-R+14}" y="${(lp[1]-10).toFixed(1)}" width="46" height="20" rx="10"/><text class="tg" x="${W-R+37}" y="${(lp[1]+4).toFixed(1)}" text-anchor="middle">${vals[vals.length-1]}${M.u?' '+M.u:''}</text>
     <rect class="tag d" x="${W-R+14}" y="${(+ay-10)}" width="46" height="20" rx="10"/><text class="tg" x="${W-R+37}" y="${(+ay+4)}" text-anchor="middle">moy.</text>${lbl}</svg>`;
   // semaines
   const ws=weekStart(),weeks=[];for(let k=7;k>=0;k--){const a=new Date(ws);a.setDate(a.getDate()-7*k);const b=new Date(a);b.setDate(b.getDate()+7);weeks.push({a,n:H.filter(h=>{const d=new Date(h.date);return d>=a&&d<b}).length})}
   const bw=26,gap=(W-8*bw)/7,bh=Ht-40,mx=Math.max(3,...weeks.map(w=>w.n));
-  const bars=`<svg class="chart" viewBox="0 0 ${W} ${Ht-20}" role="img" aria-label="Séances par semaine">${weeks.map((w,i)=>{const h=w.n?Math.max(6,bh*w.n/mx):3,bx=i*(bw+gap);return `<rect class="bx ${i===7?'on':''}" x="${bx.toFixed(1)}" y="${(bh-h+8).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="6"/><text x="${(bx+bw/2).toFixed(1)}" y="${Ht-22}" text-anchor="middle">${w.n}</text>`}).join('')}<path class="tgt" d="M0,${(bh-bh*3/mx+8).toFixed(1)} L${W},${(bh-bh*3/mx+8).toFixed(1)}"/></svg>`;
+  const bars=`<svg class="chart" viewBox="0 0 ${W} ${Ht-20}" role="img" aria-label="Séances par semaine">${weeks.map((w,i)=>{const h=w.n?Math.max(6,bh*w.n/mx):3,bx=i*(bw+gap);return `<rect style="--i:${i}" class="bx ${i===7?'on':''}" x="${bx.toFixed(1)}" y="${(bh-h+8).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="6"/><text x="${(bx+bw/2).toFixed(1)}" y="${Ht-22}" text-anchor="middle">${w.n}</text>`}).join('')}<path class="tgt" d="M0,${(bh-bh*3/mx+8).toFixed(1)} L${W},${(bh-bh*3/mx+8).toFixed(1)}"/></svg>`;
   // KPI + delta
   const now=Date.now(),D=864e5,v4=H.filter(h=>now-new Date(h.date)<28*D).reduce((n,h)=>n+volume(h.logs),0),p4=H.filter(h=>{const a=now-new Date(h.date);return a>=28*D&&a<56*D}).reduce((n,h)=>n+volume(h.logs),0);
   const tv=H.reduce((n,h)=>n+volume(h.logs),0),delta=p4>0?Math.round((v4-p4)/p4*100):null;
@@ -330,8 +345,8 @@ function renderHome(){
   <section class="card row between" style="flex-direction:row;align-items:center"><div><p class="kicker">Cette semaine</p><p style="font-size:18px"><b>${done}</b> séance${done>1?'s':''} sur ${PROGRAM.length}</p></div><div class="dots">${dots}</div></section>
   ${card(next,true)}
   ${PROGRAM.filter(p=>p.id!==next.id).map(p=>card(p,false)).join('')}
-  ${foldCard('hist','Historique','',hist||'<p class="mute">Aucune séance enregistrée. Tes séances apparaîtront ici.</p>')}
   ${statsHTML()}
+  ${foldCard('hist','Historique','',hist||'<p class="mute">Aucune séance enregistrée. Tes séances apparaîtront ici.</p>')}
   ${foldCard('data','Mes données','',`<p class="hint">Elles sont stockées dans ce navigateur. Copie-les de temps en temps pour ne rien perdre, ou colle une sauvegarde pour les restaurer.</p>
     <textarea id="dataBox" placeholder="Sauvegarde à coller ici" aria-label="Sauvegarde"></textarea>
     <div class="row"><button class="btn ghost sm grow" data-act="export">Copier</button><button class="btn ghost sm grow" data-act="import">Restaurer</button></div><p id="dataMsg" class="hint" role="status"></p>`,false)}`;
@@ -453,8 +468,8 @@ const actions={
     if(confirm('Abandonner la séance sans l\'enregistrer ?')){stopClock();store.active=null;save();render()}
   },
   home(){summary=null;screen='home';render();window.scrollTo(0,0)},
-  fold(t){const k=t.dataset.k,o=t.getAttribute('aria-expanded')!=='true';folds[k]=o;try{localStorage.setItem(FOLD_LS,JSON.stringify(folds))}catch(e){}t.setAttribute('aria-expanded',o);t.nextElementSibling.hidden=!o},
-  stat(t){statMetric=t.dataset.m;renderHome()},
+  fold(t){const k=t.dataset.k,o=t.getAttribute('aria-expanded')!=='true';folds[k]=o;try{localStorage.setItem(FOLD_LS,JSON.stringify(folds))}catch(e){}t.setAttribute('aria-expanded',o);t.nextElementSibling.hidden=!o;if(o&&k==='stats')playMo(t.nextElementSibling)},
+  stat(t){statMetric=t.dataset.m;renderHome();playMo(document.querySelector('[data-k=stats]').nextElementSibling)},
   toggle(t){const d=$('d'+t.dataset.id);d.hidden=!d.hidden},
   del(t){if(confirm('Supprimer cette séance de l\'historique ?')){store.history=store.history.filter(h=>String(h.id)!==t.dataset.id);save();render()}},
   async export(){
