@@ -100,6 +100,29 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .hist{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
 .hist:first-of-type{border-top:0;padding-top:0}
 textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px}
+
+.st{gap:18px}
+.st-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.st-k{display:flex;gap:34px;flex-wrap:wrap}
+.st-k b{display:block;font-family:var(--display);font-weight:700;font-size:46px;line-height:.95;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.st-k span{display:block;margin-top:6px;font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.st-k em{font-style:normal;color:var(--ink);margin-left:6px}.st-k em i{font-style:normal;color:var(--accent)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.1em;text-transform:uppercase;min-height:36px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.pill.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font-family:var(--display);font-weight:600;letter-spacing:.08em;text-transform:uppercase;fill:var(--mute);font-size:12px}
+.chart .ln{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chart .avg{fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:1 5;stroke-linecap:round;opacity:.8}
+.chart .pt{fill:var(--card);stroke:var(--accent);stroke-width:2.5}.chart .pt.last{fill:var(--accent)}
+.chart .tag{fill:none;stroke:var(--accent);stroke-width:1.5;rx:10}.chart .tag.d{stroke:var(--mute);stroke-dasharray:2 3}
+.chart text.tg{fill:var(--ink);font-size:10px}
+.chart .bx{fill:var(--line)}.chart .bx.on{fill:var(--accent)}.chart .tgt{stroke:var(--mute);stroke-dasharray:1 5;stroke-width:2;stroke-linecap:round}
+.st-h{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0}
+.split{display:flex;height:12px;border-radius:999px;overflow:hidden;gap:3px}.split i{display:block;background:var(--accent)}
+.split i:nth-child(2){opacity:.65}.split i:nth-child(3){opacity:.35}
+.prg{display:flex;flex-direction:column;gap:8px}.prg li{display:flex;justify-content:space-between;gap:10px;font-size:15px;border-top:1px solid var(--line);padding-top:8px;list-style:none}
+.prg{margin:0;padding:0}.prg b{font-family:var(--display);font-size:20px;color:var(--accent);white-space:nowrap}
 </style>
 <main id="app"></main>
 <script>
@@ -232,6 +255,50 @@ function render(){
   renderHome();
 }
 
+
+/* ---------- Statistiques ---------- */
+let statMetric='vol';
+const STAT_M={vol:{l:'Volume',u:'kg',f:h=>volume(h.logs)},ser:{l:'Séries',u:'',f:h=>h.logs.length},min:{l:'Durée',u:'min',f:h=>h.minutes}};
+function curvePath(pts){if(pts.length<2)return '';let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;const t=.22;d+=` C${(p1[0]+(p2[0]-p0[0])*t).toFixed(1)},${(p1[1]+(p2[1]-p0[1])*t).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])*t).toFixed(1)},${(p2[1]-(p3[1]-p1[1])*t).toFixed(1)} ${p2[0]},${p2[1]}`}return d}
+function statsHTML(){
+  const H=store.history;
+  if(H.length<2)return `<section class="card st"><h3>Statistiques</h3><p class="mute">Les graphiques apparaissent dès ta 2ᵉ séance enregistrée.</p></section>`;
+  const M=STAT_M[statMetric],last=H.slice(-10),vals=last.map(M.f),W=340,Ht=170,L=8,R=64,T=14,B=26;
+  const max=Math.max(...vals,1)*1.12,min=Math.min(...vals)*.7,rng=(max-min)||1;
+  const x=i=>L+(W-L-R)*i/(last.length-1),y=v=>T+(Ht-T-B)*(1-(v-min)/rng);
+  const pts=vals.map((v,i)=>[+x(i).toFixed(1),+y(v).toFixed(1)]);
+  const avg=vals.reduce((a,b)=>a+b,0)/vals.length,ay=y(avg).toFixed(1);
+  const line=curvePath(pts),area=`${line} L${pts[pts.length-1][0]},${Ht-B} L${pts[0][0]},${Ht-B} Z`;
+  const lbl=last.map((h,i)=>((i%3===0&&last.length-1-i>=2)||i===last.length-1)?`<text x="${x(i).toFixed(1)}" y="${Ht-4}" text-anchor="${i===0?'start':i===last.length-1?'end':'middle'}">${new Date(h.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','')}</text>`:'').join('');
+  const lp=pts[pts.length-1];
+  const main=`<svg class="chart" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Évolution ${M.l}"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.32"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#sg)"/><path class="avg" d="M${L},${ay} L${W-R+6},${ay}"/><path class="ln" d="${line}"/>
+    ${pts.map((p,i)=>`<circle class="pt ${i===pts.length-1?'last':''}" cx="${p[0]}" cy="${p[1]}" r="${i===pts.length-1?6:4}"/>`).join('')}
+    <rect class="tag" x="${W-R+14}" y="${(lp[1]-10).toFixed(1)}" width="46" height="20" rx="10"/><text class="tg" x="${W-R+37}" y="${(lp[1]+4).toFixed(1)}" text-anchor="middle">${vals[vals.length-1]}${M.u?' '+M.u:''}</text>
+    <rect class="tag d" x="${W-R+14}" y="${(+ay-10)}" width="46" height="20" rx="10"/><text class="tg" x="${W-R+37}" y="${(+ay+4)}" text-anchor="middle">moy.</text>${lbl}</svg>`;
+  // semaines
+  const ws=weekStart(),weeks=[];for(let k=7;k>=0;k--){const a=new Date(ws);a.setDate(a.getDate()-7*k);const b=new Date(a);b.setDate(b.getDate()+7);weeks.push({a,n:H.filter(h=>{const d=new Date(h.date);return d>=a&&d<b}).length})}
+  const bw=26,gap=(W-8*bw)/7,bh=Ht-40,mx=Math.max(3,...weeks.map(w=>w.n));
+  const bars=`<svg class="chart" viewBox="0 0 ${W} ${Ht-20}" role="img" aria-label="Séances par semaine">${weeks.map((w,i)=>{const h=w.n?Math.max(6,bh*w.n/mx):3,bx=i*(bw+gap);return `<rect class="bx ${i===7?'on':''}" x="${bx.toFixed(1)}" y="${(bh-h+8).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="6"/><text x="${(bx+bw/2).toFixed(1)}" y="${Ht-22}" text-anchor="middle">${w.n}</text>`}).join('')}<path class="tgt" d="M0,${(bh-bh*3/mx+8).toFixed(1)} L${W},${(bh-bh*3/mx+8).toFixed(1)}"/></svg>`;
+  // KPI + delta
+  const now=Date.now(),D=864e5,v4=H.filter(h=>now-new Date(h.date)<28*D).reduce((n,h)=>n+volume(h.logs),0),p4=H.filter(h=>{const a=now-new Date(h.date);return a>=28*D&&a<56*D}).reduce((n,h)=>n+volume(h.logs),0);
+  const tv=H.reduce((n,h)=>n+volume(h.logs),0),delta=p4>0?Math.round((v4-p4)/p4*100):null;
+  // répartition
+  const cnt={};PROGRAM.forEach(p=>cnt[p.id]=H.filter(h=>h.pid===p.id).length);
+  // progression
+  const first={},lastv={};H.forEach(h=>h.logs.forEach(l=>{const k=l.name;if(l.unit!=='reps'&&l.unit!=='sec')return;const m=(first[k]=first[k]||{}),c=m[h.id]=Math.max(m[h.id]||0,l.val);lastv[k]=h.id}));
+  const prog=Object.entries(first).map(([n,m])=>{const ids=Object.keys(m);if(ids.length<2)return null;const a=m[ids[0]],b=m[ids[ids.length-1]];return {n,a,b,d:b-a,u:H.find(h=>h.logs.some(l=>l.name===n)).logs.find(l=>l.name===n).unit}}).filter(Boolean).sort((a,b)=>b.d-a.d).slice(0,4);
+  return `<section class="card st"><h3>Statistiques</h3>
+  <div class="st-k"><div><b>${H.length}</b><span>Séances</span></div><div><b>${tv.toLocaleString('fr-FR')}</b><span>kg soulevés</span>${delta!==null?`<span style="margin-top:2px;color:var(--ink)"><i style="font-style:normal;color:var(--accent)">${delta>=0?'↑':'↓'}</i> ${Math.abs(delta)}% / 4 sem.</span>`:''}</div></div>
+  <div class="pills" role="group" aria-label="Métrique">${Object.entries(STAT_M).map(([k,m])=>`<button class="pill ${k===statMetric?'on':''}" data-act="stat" data-m="${k}">${m.l}</button>`).join('')}</div>
+  ${main}
+  <p class="st-h">Séances par semaine</p>${bars}
+  <p class="st-h">Répartition</p><div class="split">${PROGRAM.map(p=>`<i style="flex:${cnt[p.id]||0.001}"></i>`).join('')}</div>
+  <div class="row between small mute">${PROGRAM.map(p=>`<span>${p.id} · ${cnt[p.id]}</span>`).join('')}</div>
+  ${prog.length?`<p class="st-h">Progression</p><ul class="prg">${prog.map(r=>`<li><span>${esc(r.n)}</span><b>${r.d>0?'+':''}${r.d}${r.u==='sec'?' s':''} <small class="mute">(${r.a} → ${r.b})</small></b></li>`).join('')}</ul>`:''}
+  </section>`;
+}
+
 function renderHome(){
   const done=doneThisWeek(),next=nextProgram();
   const dots=PROGRAM.map((_,i)=>`<span class="dot ${i<done?'on':''}"></span>`).join('');
@@ -252,6 +319,7 @@ function renderHome(){
   ${card(next,true)}
   ${PROGRAM.filter(p=>p.id!==next.id).map(p=>card(p,false)).join('')}
   <section class="card"><h3>Historique</h3>${hist||'<p class="mute">Aucune séance enregistrée. Tes séances apparaîtront ici.</p>'}</section>
+  ${statsHTML()}
   <section class="card"><h3>Mes données</h3><p class="hint">Elles sont stockées dans ce navigateur. Copie-les de temps en temps pour ne rien perdre, ou colle une sauvegarde pour les restaurer.</p>
     <textarea id="dataBox" placeholder="Sauvegarde à coller ici" aria-label="Sauvegarde"></textarea>
     <div class="row"><button class="btn ghost sm grow" data-act="export">Copier</button><button class="btn ghost sm grow" data-act="import">Restaurer</button></div><p id="dataMsg" class="hint" role="status"></p></section>`;
@@ -373,6 +441,7 @@ const actions={
     if(confirm('Abandonner la séance sans l\'enregistrer ?')){stopClock();store.active=null;save();render()}
   },
   home(){summary=null;screen='home';render();window.scrollTo(0,0)},
+  stat(t){statMetric=t.dataset.m;renderHome()},
   toggle(t){const d=$('d'+t.dataset.id);d.hidden=!d.hidden},
   del(t){if(confirm('Supprimer cette séance de l\'historique ?')){store.history=store.history.filter(h=>String(h.id)!==t.dataset.id);save();render()}},
   async export(){
