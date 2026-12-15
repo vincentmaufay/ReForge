@@ -220,7 +220,7 @@ function save(){try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const fmtDate=iso=>new Date(iso).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
-const tg=ex=>parseInt(ex.reps,10)+(store.bump[ex.id]||0);
+const tg=ex=>parseInt(ex.reps,10);
 const targetLabel=ex=>tg(ex)+(ex.unit==='sec'?' s':' reps')+(ex.side?' par côté':'');
 const countSets=p=>p.blocks.reduce((n,b)=>n+b.rounds*b.exercises.length,0);
 function buildSteps(p){
@@ -388,19 +388,6 @@ function icsFile(){
   return new File([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ReForge//FR','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n')],'ReForge-rappels.ics',{type:'text/calendar'});
 }
 const plannedToday=()=>store.rem.on&&store.rem.days.includes((new Date().getDay()+6)%7)&&!store.history.some(h=>dayKey(h.date)===dayKey(new Date()));
-function calcProg(entry,express){
-  const p=byId(entry.pid),out=[];
-  p.blocks.forEach(b=>b.exercises.forEach(ex=>{
-    const need=Math.max(1,b.rounds-(express?1:0)),ls=entry.logs.filter(l=>l.id===ex.id);
-    if(ls.length<need)return;
-    const t=tg(ex);
-    if(ls.every(l=>l.val>=t)){
-      const step=ex.unit==='sec'?5:2,cap=ex.unit==='sec'?20:8,cur=store.bump[ex.id]||0;
-      if(cur>=cap){out.push({name:ex.name,unit:ex.unit,cap:true,to:t});return}
-      store.bump[ex.id]=cur+step;out.push({name:ex.name,unit:ex.unit,from:t,to:t+step});
-    }}));
-  return out;
-}
 
 function renderHome(){
   const done=doneThisWeek(),next=nextProgram();
@@ -488,11 +475,10 @@ function renderRest(p,a){
 
 function renderSummary(){
   const s=summary,exs={};s.logs.forEach(l=>{(exs[l.name]=exs[l.name]||[]).push(l)});
-  const n=doneThisWeek(),full=n>=PROGRAM.length,pr=s.prog||[];
+  const n=doneThisWeek(),full=n>=PROGRAM.length;
   $('app').innerHTML=`<div class="sum">
   <div class="row" style="align-items:center;gap:14px;--i:0"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" pathLength="1"/><path d="M20 33l8 8 16-17" pathLength="1"/></svg><div><span class="kicker">Séance terminée</span><h2>Bien joué</h2><p class="mute small" style="margin-top:4px">${full?'Semaine complète : '+n+' séances':'Séance '+n+' sur '+PROGRAM.length+' cette semaine'}</p></div></div>
   <section class="card" style="--i:1"><div class="stats"><div class="stat"><b data-c="${s.minutes}">0</b><span class="mute small">minutes</span></div><div class="stat"><b data-c="${s.logs.length}">0</b><span class="mute small">séries</span></div><div class="stat"><b data-c="${volume(s.logs)}">0</b><span class="mute small">kg soulevés</span></div></div></section>
-  ${pr.length?`<section class="card" style="--i:2"><h3>Tu progresses</h3><ul class="prg">${pr.map(r=>`<li><span>${esc(r.name)}</span><b>${r.cap?'Palier atteint':`${r.from} → ${r.to}${r.unit==='sec'?' s':' reps'}`}</b></li>`).join('')}</ul><p class="hint">${pr.some(r=>!r.cap)?'Ces objectifs sont déjà appliqués à ta prochaine séance.':''}${pr.some(r=>r.cap)?' Palier atteint : ralentis la descente (4 s) ou ajoute un tour pour continuer à progresser.':''}</p></section>`:''}
   <section class="card" style="--i:3"><h3>${esc(s.name)}</h3><ul class="list">${Object.entries(exs).map(([n,ls])=>`<li><span>${esc(n)}</span><span class="t">${ls.map(l=>l.val+(l.unit==='sec'?'s':'')).join(' · ')}</span></li>`).join('')}</ul></section>
   <button class="btn primary" data-act="home" style="--i:4">Retour à l'accueil</button></div>`;
   document.querySelectorAll('[data-c]').forEach(el=>{const to=+el.dataset.c,t0=performance.now(),dur=1100;(function f(t){const k=Math.min(1,(t-t0)/dur);el.textContent=Math.round(to*(1-Math.pow(1-k,3))).toLocaleString('fr-FR');if(k<1)requestAnimationFrame(f)})(t0)});
@@ -503,7 +489,6 @@ function finish(){
   const a=store.active,p=byId(a.pid);
   const entry={id:Date.now(),date:new Date().toISOString(),pid:p.id,name:p.name,minutes:Math.max(1,Math.round((Date.now()-a.start)/60000)),logs:a.logs};
   if(a.express)entry.express=true;
-  entry.prog=calcProg(entry,!!a.express);
   store.history.push(entry);store.active=null;stopClock();save();
   summary=entry;screen='summary';render();window.scrollTo(0,0);beep(2);
 }
